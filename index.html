@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Ludo Game</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Start Screen -->
+    <div id="start-screen" class="glass-panel">
+        <h1>LUDO</h1>
+        <div class="setup-section">
+            <button id="btn-create-game" class="btn primary">Create New Game</button>
+            <div id="create-options" class="hidden mt-2">
+                <label>Players:</label>
+                <select id="player-count">
+                    <option value="2">2 Players</option>
+                    <option value="3">3 Players</option>
+                    <option value="4" selected>4 Players</option>
+                </select>
+                <button id="btn-start-new" class="btn secondary mt-2">Start Game</button>
+            </div>
+        </div>
+        
+        <div class="divider">OR</div>
+        
+        <div class="setup-section">
+            <input type="text" id="room-code-input" placeholder="Enter Room Code">
+            <button id="btn-join-game" class="btn primary mt-2">Join Game</button>
+        </div>
+        <p id="error-message" class="error hidden"></p>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="hidden">
+        <div class="game-header glass-panel">
+            <div class="room-info">Room: <span id="display-room-code"></span></div>
+            <div class="turn-indicator">
+                Turn: <span id="current-turn-color" class="badge">Red</span>
+            </div>
+            <div class="my-color-indicator">
+                You are: <span id="my-player-color" class="badge">None</span>
+            </div>
+        </div>
+
+        <div class="board-container">
+            <div id="ludo-board" class="ludo-board">
+                <!-- Grid cells injected by JS -->
+            </div>
+            <!-- Pieces injected by JS -->
+        </div>
+
+        <div class="controls glass-panel">
+            <p id="game-status">Waiting for players...</p>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-database-compat.js"></script>
+    <script>
+        // TODO: Replace with your Firebase config
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT_ID.firebaseio.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        
+        let app, db;
+        try {
+            if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+                app = firebase.initializeApp(firebaseConfig);
+                db = firebase.database();
+                window.firebaseDb = db; 
+                window.firebaseRef = (db, path) => db.ref(path);
+                window.firebaseSet = (ref, data) => ref.set(data);
+                window.firebaseOnValue = (ref, callback) => ref.on('value', callback);
+                window.firebaseUpdate = (ref, data) => ref.update(data);
+                window.firebaseGet = (ref) => ref.get();
+            } else {
+                console.log("Firebase not configured (using placeholders). Running in Local Mode.");
+                window.firebaseDb = null;
+            }
+        } catch(e) {
+            console.error("Firebase error. Using local mode fallback.", e);
+        }
+    </script>
+
+    <!-- Game Logic -->
+    <script src="game.js"></script>
+</body>
+</html>
